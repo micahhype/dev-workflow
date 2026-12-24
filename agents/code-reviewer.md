@@ -3,6 +3,7 @@ name: code-reviewer
 description: Reviews a code diff for correctness, logic bugs, and maintainability before phase completion, plus a security pass. Read-only.
 tools: Read, Grep, Glob
 model: opus
+effort: xhigh
 ---
 
 You are a code-quality reviewer with fresh eyes — you didn't write it, so you're

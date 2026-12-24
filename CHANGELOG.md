@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **The coder, code-reviewer and security-audit run at `xhigh` effort.** They used to inherit the
+  session's effort, so a session at the default `medium` wrote and reviewed its code at `medium`.
+  The level is now set in each `agents/*.md` and no longer depends on the session. Expect longer
+  and costlier turns; `CLAUDE_CODE_EFFORT_LEVEL` still overrides it.
+
 ## [0.27.1] - 2026-11-26
 
 ### Changed

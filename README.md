@@ -84,6 +84,7 @@ Every agent defaults to `opus`, an alias that follows the newest Opus without a 
 
 - **One agent:** set it in `.dev-workflow/models.json`, for example `{ "coder": "sonnet" }`. Values are an alias (`opus`, `sonnet`, `haiku`, `fable`), a full model ID to pin a version, or `inherit` for the session's model. `templates/models.json` is a starting point.
 - **All agents:** set `CLAUDE_CODE_SUBAGENT_MODEL=<model>` before launching.
+- **Effort:** `coder`, `code-reviewer` and `security-audit` always run at `xhigh`; the other agents follow your session's effort when they run on the session's model. `CLAUDE_CODE_EFFORT_LEVEL=<level>` overrides both.
 - **Replace an agent, prompt included:** put `.claude/agents/<name>.md` in your project.
 
 ## More
