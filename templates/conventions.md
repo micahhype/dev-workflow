@@ -106,8 +106,12 @@ fallback. It applies on top of the conventions above, in every project.*
   two different things, no magic numbers, no empty `catch`.
 - At most three parameters on a function you define (injected constructors and
   framework-dictated signatures are exempt); control flow nested at most two
-  levels; the entry function reads top to bottom, details below it in private
-  functions that name each step.
+  levels; the entry function reads top to bottom and shows every decision
+  itself, details below it in private functions that name each step.
+- One flow in one place: follow the main path in one file; helpers stay private
+  beside it until a second file needs them; a one-line helper used once is
+  inlined; a value is computed once; each case is its own branch, never an
+  object assembled by flags.
 
 ## Learned rules
 > Rules this project learned from past features — each one approved by the user at

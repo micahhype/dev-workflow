@@ -30,9 +30,17 @@ codebase's established style.
   two different things, no magic numbers, no empty `catch`.
 - At most three parameters on a function you define (else one named object);
   injected constructors and framework-dictated signatures are exempt.
-- Small, single-purpose functions; control flow nested at most two levels
-  (prefer early returns); the entry function reads top to bottom as the story,
-  details below it in private functions that name each step.
+- Single-purpose functions; control flow nested at most two levels (prefer
+  early returns); the entry function reads top to bottom as the story and shows
+  every decision (early return, throw, which case) itself, details below it in
+  private functions that name each step.
+- Keep one flow in one place: a reader follows the main path in one file. A
+  flow's helpers stay private in that file until a second file needs them.
+- Extract only what earns the jump: a helper hides a real step or reused logic,
+  and its name says more than its body; a one-line helper used once is inlined.
+- Compute a value once and name it; keep the fields that describe one thing in
+  one object; write each case as its own branch, never an object assembled by
+  flags (`...(cond ? fields : {})`).
 - Don't repeat yourself — but don't over-abstract before a real third use.
 - Handle errors explicitly where they can actually occur; fail loudly on invalid
   untrusted input, never swallow silently.

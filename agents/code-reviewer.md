@@ -58,10 +58,19 @@ Focus on:
     on booleans or a nested ternary; a key glued from strings; `null` and
     `undefined` meaning two different things; an empty `catch`; more than three
     parameters on a function the diff defines (injected constructors and
-    framework-dictated signatures are exempt).
+    framework-dictated signatures are exempt); an object assembled by flags
+    (`...(cond ? fields : {})`) where two explicit branches would do; a new
+    module of exported helpers whose only consumer is one file (they belong
+    private, below the flow that uses them).
   - **NIT** (judgement): control flow nested deeper than two levels; a dense
     chain that would read better with named intermediates; an entry function
-    that doesn't read top to bottom as what the feature does.
+    that doesn't read top to bottom as what the feature does, or hides a
+    decision (an early return, a throw) inside a helper; a one-line helper used
+    once that should be inlined; the same value computed twice in one flow.
+  - **Fragmentation is a readability defect, not tidiness.** Follow the main
+    flow as a reader would: if you had to open more than one file, or jump into
+    helpers whose names said no more than their bodies, name the concrete
+    inlining or move that would let it read in one place.
 - **Structure drift** — when the brief quotes `plan.md`'s `## Structure`: a file
   placed or named differently from the plan, a file doing a second job, or a layout
   that departs from the named exemplar without a `- Deviations:` entry. BLOCKING

@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   session's effort, so a session at the default `medium` wrote and reviewed its code at `medium`.
   The level is now set in each `agents/*.md` and no longer depends on the session. Expect longer
   and costlier turns; `CLAUDE_CODE_EFFORT_LEVEL` still overrides it.
+- **One flow reads in one place.** The readability rules now ask that the main function show every
+  decision itself (early return, throw, which case), that helpers stay private in the same file
+  until a second file needs them, and that a one-line helper used once is inlined. A value is
+  computed once, and each case is its own branch, never an object assembled by flags. The rules
+  are in `coder.md`, the reviewer's checks and `references/clean-code.md`.
+
+To get the new readability rules into a project that already has a `conventions.md`, re-run
+`/dev-workflow:init` or copy the section from `templates/conventions.md`.
 
 ## [0.27.1] - 2026-11-26
 

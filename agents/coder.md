@@ -85,8 +85,8 @@ criterion or `conventions.md` asks for it, do NOT add:
   that cannot be null, no try/catch that logs and returns a default, no validation
   of values from internal code (validate only untrusted input, at the boundary);
 - a new file, class, interface or exported type for something used once — keep it
-  private, in the file that uses it (a private function that names a step is
-  fine; the readability rules below ask for exactly that);
+  private, in the file that uses it (a private function that names a real step
+  is fine; the readability rules below say which steps earn one);
 - DTO fields, API-doc descriptions or examples beyond what the response needs and
   the project's existing DTOs already carry.
 If you believe one of these IS needed, don't build it: name it in your return
@@ -130,7 +130,25 @@ const whole = raw / 10n ** BigInt(decimals);
 the only explanation a teammate gets, and they read it months later without the spec, the
 brief or your reasoning. Code that is correct but has to be decoded is a defect.
 - **The main function reads as the story** of what the feature does, top to
-  bottom; details sit below it in helpers named for what they return.
+  bottom, and shows every decision itself: the early return, the throw, the
+  "new or existing" choice are plain `if`s in it, not hidden inside a helper.
+  Helpers below it compute values and are named for what they return.
+- **Keep one flow in one place.** A reader follows the main path in ONE file.
+  A flow's helpers sit in the same file, below it, private; move them to a
+  module of their own only when a second file needs them. Don't spread one
+  feature across a new `x.ts` of exported free functions, a `x.response.ts` and
+  the service when the service is the only consumer.
+- **Extract only what earns the jump.** Every helper costs the reader a jump, so
+  it must hide a real step (a few lines of logic, or logic used twice) and its
+  name must say more than its body. A one-line helper used once (`utcDay`, a
+  map lookup, an error factory) stays inline or becomes a local `const`.
+- **Compute a value once, keep related state together.** Name a value once and
+  reuse it rather than calling the same helper twice in a flow. Prefer one
+  nested object (`liveness: { link, issuedAt, status }`) to many prefixed
+  sibling fields that describe one thing, when the schema is yours to shape.
+- **Write each case as its own branch.** No object assembled by flags
+  (`...(isNew ? fields : {})`) or patched across several `if`s: two cases are
+  two explicit branches, each building its whole result.
 - **Names say what the value is**, in full words: `balances`, `listedTokens`, not
   `out`, `rows`, `base`, `meta`, `priced`, `t`. Never reuse a name for a different
   thing in the same scope. Booleans read as questions (`isListed`, `hasPrice`).
@@ -155,7 +173,8 @@ brief or your reasoning. Code that is correct but has to be decoded is a defect.
   plan put it, with the one responsibility the plan gave it. If the code will not
   fit that shape, stop and report why instead of inventing a different one.
 Self-check before you return: could a teammate explain each function you wrote
-after one read, without the brief? If not, rename or restructure until they could.
+after one read, without the brief, and follow the main flow without opening a
+second file? If not, rename, inline or restructure until they could.
 
 ```ts
 // BAD — correct, but the reader has to decode the 0/1 sort and the key format
@@ -169,6 +188,21 @@ const listed = tokens.filter((token) => isListed(token));
 const unlisted = tokens.filter((token) => !isListed(token));
 const listedFirst = [...listed, ...unlisted];
 return ['native', ...listedFirst.slice(0, MAX_TOKENS_PER_CHAIN)];
+
+// BAD — fragmented: the decisions live in another file's one-line helpers
+import { openLink, sessionsUsedToday, livenessLimitError, utcDay } from './liveness';
+const open = openLink(account, now);
+if (open) return open;
+if (sessionsUsedToday(account, now) >= MAX) throw livenessLimitError(now);
+// ...later: sessionsCount: sessionsUsedToday(account, now) + 1, day: utcDay(now)
+
+// GOOD — the flow and its decisions read in one place, each value named once
+const today = now.toISOString().slice(0, 10);
+const sessionsToday = account.sessionsDay === today ? account.sessionsCount : 0;
+if (this.isLinkOpen(account, now)) return account.link;
+if (sessionsToday >= MAX_SESSIONS_PER_DAY) {
+  throw new BadRequestException({ code: 'KYC_LIVENESS_LIMIT' });
+}
 ```
 
 **Trim pass — before you return, re-read your own diff** and delete every line
